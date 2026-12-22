@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { customerGroupLabel } from '@flower/shared';
 import { HandCoins, Plus, Printer } from 'lucide-react';
 import { api, errMsg, newIdemKey } from '../lib/api.ts';
 import { dt, money } from '../lib/format.ts';
@@ -54,7 +55,7 @@ export default function Customers() {
           { key: 'c', header: t('Mã'), render: (r) => <span className="font-mono text-xs">{r.code}</span> },
           { key: 'n', header: t('Tên khách'), primary: true, render: (r) => <span className="font-medium">{r.name}</span> },
           { key: 'p', header: t('SĐT'), render: (r) => r.phone ?? '' },
-          { key: 'g', header: t('Nhóm'), render: (r) => (r.priceLevel === 'wholesale' ? <Badge color="blue">{r.groupName}</Badge> : r.groupName) },
+          { key: 'g', header: t('Nhóm'), render: (r) => (r.priceLevel === 'wholesale' ? <Badge color="blue">{r.groupName}</Badge> : t(customerGroupLabel(r.groupName))) },
           { key: 'l', header: t('Hạn mức nợ'), align: 'right', render: (r) => (r.creditLimitMinor === null ? t('Không giới hạn') : money(r.creditLimitMinor)) },
           { key: 'd', header: t('Đang nợ'), align: 'right', render: (r) => <span className={r.debtBalanceMinor > 0 ? 'font-bold text-red-600' : ''}>{money(r.debtBalanceMinor)}</span> },
         ]}
@@ -222,7 +223,7 @@ function CustomerDetail({ id, onClose, onEdit }: { id: string; onClose: () => vo
             <div className="rounded-lg bg-slate-50 p-3 text-sm">
               <div>{d.phone ?? t('Chưa có SĐT')}</div>
               <div className="text-slate-500">{d.address ?? ''}</div>
-              <div className="text-slate-500">{d.groupName}</div>
+              <div className="text-slate-500">{t(customerGroupLabel(d.groupName))}</div>
             </div>
           </div>
           <Tabs

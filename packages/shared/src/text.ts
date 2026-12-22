@@ -30,3 +30,8 @@ export function toTransferContent(input: string, maxLen = 25): string {
     .slice(0, maxLen)
     .trim();
 }
+
+/** Tên nhóm giá hiển thị ở danh sách khách: khách chưa gắn nhóm dùng giá mặc định (khóa dịch 'Mặc định'). */
+export function customerGroupLabel(groupName: string | null | undefined): string {
+  return groupName?.trim() || 'Mặc định';
+}

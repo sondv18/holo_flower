@@ -178,3 +178,13 @@ describe('barcode SVG', () => {
     expect(barcodeSvg('SP000001')).toContain('SP000001');
   });
 });
+
+describe('customerGroupLabel', () => {
+  it('khách chưa có nhóm hiện Mặc định, có nhóm giữ tên nhóm', async () => {
+    const { customerGroupLabel } = await import('./text.ts');
+    expect(customerGroupLabel(null)).toBe('Mặc định');
+    expect(customerGroupLabel(undefined)).toBe('Mặc định');
+    expect(customerGroupLabel('  ')).toBe('Mặc định');
+    expect(customerGroupLabel('Khách sỉ')).toBe('Khách sỉ');
+  });
+});
