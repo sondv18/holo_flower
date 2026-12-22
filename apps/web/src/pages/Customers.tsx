@@ -27,13 +27,13 @@ export default function Customers() {
         title={t('Khách hàng & công nợ')}
         actions={
           can('customers.write') && (
-            <Button onClick={() => setEdit('new')}>
+            <Button data-tour="customers-add" onClick={() => setEdit('new')}>
               <Plus size={16} /> {t('Thêm khách')}
             </Button>
           )
         }
       />
-      <div className="mb-3 flex items-center gap-3">
+      <div className="mb-3 flex items-center gap-3" data-tour="customers-search">
         <Input
           className="w-72"
           placeholder={t('Tên, SĐT, mã khách…')}
@@ -45,6 +45,7 @@ export default function Customers() {
         />
         <Checkbox checked={onlyDebt} onChange={setOnlyDebt} label={t('Chỉ khách đang nợ')} />
       </div>
+      <div data-tour="customers-list">
       <Table
         rows={list.data?.items ?? []}
         rowKey={(r) => r.id}
@@ -58,6 +59,7 @@ export default function Customers() {
           { key: 'd', header: t('Đang nợ'), align: 'right', render: (r) => <span className={r.debtBalanceMinor > 0 ? 'font-bold text-red-600' : ''}>{money(r.debtBalanceMinor)}</span> },
         ]}
       />
+      </div>
       <Pager total={list.data?.total ?? 0} limit={50} offset={offset} onChange={setOffset} />
       {edit && <CustomerForm customer={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
       {view && (
@@ -125,7 +127,7 @@ function CustomerForm({ customer, onClose }: { customer: any | null; onClose: ()
         </Button>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2" data-tour="customer-form">
         <Field label={t('Tên khách *')} className="sm:col-span-2">
           <Input autoFocus value={f.name} onChange={set('name')} />
         </Field>

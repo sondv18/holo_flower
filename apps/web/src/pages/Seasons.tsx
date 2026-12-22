@@ -47,7 +47,7 @@ export default function Seasons() {
           )
         }
       />
-      <div className="mb-3 text-sm text-slate-600">{t('Trong khoảng ngày của mùa giá, giá bán lẻ tại quầy tự đổi theo giá mùa vụ. Hai mùa trùng ngày thì lấy mùa bắt đầu sau.')}</div>
+      <div className="mb-3 text-sm text-slate-600" data-tour="seasons-note">{t('Trong khoảng ngày của mùa giá, giá bán lẻ tại quầy tự đổi theo giá mùa vụ. Hai mùa trùng ngày thì lấy mùa bắt đầu sau.')}</div>
       <div data-tour="seasons-list">
         <Table
           rows={list.data ?? []}
@@ -122,7 +122,7 @@ function SeasonForm({ season, onClose }: { season: Season | null; onClose: () =>
         </>
       }
     >
-      <div className="space-y-3">
+      <div className="space-y-3" data-tour="season-form">
         <div className="grid gap-3 md:grid-cols-4">
           <Field label={t('Tên mùa giá *')} className="md:col-span-2">
             <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t('VD: Valentine, 8/3, 20/10, Tết')} />

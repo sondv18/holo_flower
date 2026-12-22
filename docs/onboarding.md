@@ -17,7 +17,7 @@ HOLO POS (`D:/ai_code/pos_local`), chép sang HOLO Flower: lõi giữ nguyên, p
 - **Lưu trên máy**: trạng thái (đã xem, sự kiện, checklist thu gọn/ẩn, công tắc, phiên bản đã thấy) lưu
   `localStorage`, khóa `holo.onb.v1:<appId>:<storeId>:<userId>`. Không lưu gì trên server.
 - **Lọc theo vai trò**: tour khai báo `perms` (giống quyền của menu) và/hoặc `roles`. Thu ngân
-  chỉ thấy tour màn mình được dùng (Chào mừng, Lô hoa, Đơn đặt hoa, Bán tại quầy); thợ cắm: Chào mừng, Lô hoa, Đơn đặt hoa;
+  chỉ thấy tour màn mình được dùng (Chào mừng, Lô hoa, Đơn đặt hoa, Bán tại quầy, Khách hàng); thợ cắm: Chào mừng, Lô hoa, Đơn đặt hoa;
   người giao: Chào mừng, Đơn đặt hoa. Checklist chỉ hiện cho người có `settings.manage` (chủ tiệm). Màn Thiết lập lần đầu và Đăng nhập nằm ngoài Provider nên không bao giờ có tour.
 - **Tắt được**: Cài đặt > Hướng dẫn (hoặc trang Hướng dẫn) có công tắc, lưu theo tài khoản trên máy đó.
   Tắt hẳn khi build: `VITE_HOLO_ONBOARDING=off pnpm build` (trang Hướng dẫn vẫn còn phần chữ).
@@ -45,15 +45,15 @@ HOLO POS (`D:/ai_code/pos_local`), chép sang HOLO Flower: lõi giữ nguyên, p
 ## Hoạt động
 
 - **Hành trình liền mạch** (`JOURNEYS`, hiện có `journey-full` "Hướng dẫn đầy đủ"): chuỗi tour theo thứ tự
-  nghiệp vụ tiệm hoa — Tổng quan → Cài đặt tiệm hoa → Hoa & hàng hóa → Nhập hàng & kho (phiếu nhập theo lô)
-  → Lô hoa → Đơn đặt hoa → Bán tại quầy → Báo cáo. Mỗi tour là một
+  nghiệp vụ tiệm hoa — Tổng quan → Cài đặt tiệm hoa → Hoa & hàng hóa → Giá mùa vụ → Nhập hàng & kho (phiếu nhập theo lô)
+  → Lô hoa → Đơn đặt hoa → Bán tại quầy → Khách hàng → Báo cáo. Mỗi tour là một
   "màn"; tour vẫn chạy lẻ được.
   - Bước cuối của mỗi màn có nút **"Tiếp: <màn kế> →"** (chuyển màn, chờ vẽ xong rồi chạy tiếp); **"Trước"** ở bước
     đầu màn quay về bước cuối màn trước; **"Bỏ qua"** hoặc ✕ dừng cả hành trình.
-  - Bộ đếm **"Màn 3/8 · Bước 2/4"**. Bước bị bỏ (vd. "Mở ca" khi ca đã mở, form chưa mở) **không tính** vào bộ đếm,
+  - Bộ đếm **"Màn 3/10 · Bước 2/4"**. Bước bị bỏ (vd. "Mở ca" khi ca đã mở, form chưa mở) **không tính** vào bộ đếm,
     và nút ở bước trước nó ghi đúng "Tiếp: <màn kế> →" / "Xong".
-  - Màn tài khoản không có quyền bị bỏ khỏi chuỗi (quản lý: Tổng quan → Hoa & hàng hóa →
-    Nhập hàng & kho → Lô hoa → Đơn đặt hoa → Bán tại quầy → Báo cáo; thu ngân: Tổng quan → Lô hoa → Đơn đặt hoa → Bán tại quầy). Màn lỗi hoặc thiếu hết phần tử
+  - Màn tài khoản không có quyền bị bỏ khỏi chuỗi (quản lý: Tổng quan → Hoa & hàng hóa → Giá mùa vụ →
+    Nhập hàng & kho → Lô hoa → Đơn đặt hoa → Bán tại quầy → Khách hàng → Báo cáo; thu ngân: Tổng quan → Lô hoa → Đơn đặt hoa → Bán tại quầy → Khách hàng). Màn lỗi hoặc thiếu hết phần tử
     được bỏ qua, hành trình đi tiếp màn kế, không dừng.
   - Tự hiện ~1 giây sau khi chủ cửa hàng (`autoStartRoles: ['admin']` của hành trình) đăng nhập lần đầu. Đóng
     giữa chừng cũng tính là đã xem (không tự hiện lại) nhưng **lưu chỗ dừng** (màn + bước, `state.resume`).

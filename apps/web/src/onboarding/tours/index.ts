@@ -229,6 +229,83 @@ const orders: TourDef = {
   ],
 };
 
+const seasons: TourDef = {
+  id: 'seasons',
+  title: 'Giá mùa vụ',
+  screen: 'Giá mùa vụ',
+  summary: 'Đặt giá cho dịp lễ (Valentine, 8/3, 20/10, Tết): tăng theo phần trăm hoặc giá riêng từng mặt hàng.',
+  routes: ['/seasons'],
+  perms: ['seasons.manage'],
+  steps: [
+    {
+      target: 'seasons-note',
+      route: '/seasons',
+      title: 'Giá tự đổi theo dịp lễ',
+      body: 'Trong khoảng ngày của mùa giá, giá bán lẻ tại quầy và giá gợi ý khi nhận đơn đặt mẫu hoa tự đổi theo giá mùa vụ. Hết mùa, giá tự về như cũ.',
+      side: 'bottom',
+    },
+    {
+      target: 'seasons-list',
+      title: 'Danh sách mùa giá',
+      body: 'Mùa đang trong khoảng ngày có nhãn Đang áp dụng. Hai mùa trùng ngày thì lấy mùa bắt đầu sau. Bấm một mùa để sửa hoặc tắt.',
+      side: 'top',
+    },
+    {
+      target: 'seasons-new',
+      title: 'Thêm mùa giá',
+      body: 'Bấm "Thêm mùa giá" để mở form. Hướng dẫn sẽ tự đi tiếp khi form hiện ra.',
+      side: 'bottom',
+      advanceWhen: { appear: 'season-form' },
+    },
+    {
+      target: 'season-form',
+      optional: true,
+      title: 'Ngày, phần trăm tăng và giá riêng',
+      body: 'Đặt tên (VD: 8/3), từ ngày đến ngày và phần trăm tăng giá chung, giá được làm tròn đến 1.000 đ. Hoa nào cần giá khác (hồng đỏ mùa Valentine...) thì thêm vào Giá riêng từng mặt hàng.',
+      side: 'top',
+    },
+  ],
+};
+
+const customers: TourDef = {
+  id: 'customers',
+  title: 'Khách hàng và công nợ',
+  screen: 'Khách hàng',
+  summary: 'Tìm khách, khách sỉ, hạn mức nợ, sổ công nợ, lịch sử mua và thu nợ.',
+  routes: ['/customers'],
+  perms: ['customers.read'],
+  steps: [
+    {
+      target: 'customers-search',
+      route: '/customers',
+      title: 'Tìm khách',
+      body: 'Tìm theo tên, số điện thoại hoặc mã khách. Đánh dấu "Chỉ khách đang nợ" để biết ai còn nợ tiền hoa.',
+      side: 'bottom',
+    },
+    {
+      target: 'customers-list',
+      title: 'Nhóm giá, hạn mức và số nợ',
+      body: 'Khách nhóm Khách sỉ (shop hoa nhỏ, nhà hàng, công ty đặt thường xuyên) được tính giá sỉ. Bấm một khách để xem sổ công nợ, lịch sử mua hàng và thu nợ có in phiếu.',
+      side: 'top',
+    },
+    {
+      target: 'customers-add',
+      optional: true,
+      title: 'Thêm khách',
+      body: 'Bấm "Thêm khách" để mở form. Cũng có thể thêm khách ngay ở màn bán hàng (F4). Hướng dẫn sẽ tự đi tiếp khi form hiện ra.',
+      side: 'bottom',
+      advanceWhen: { appear: 'customer-form' },
+    },
+    {
+      target: 'customer-form',
+      optional: true,
+      title: 'Thông tin khách',
+      body: 'Nhập tên, số điện thoại, địa chỉ, nhóm giá. Quản lý đặt hạn mức nợ (bán ghi nợ vượt hạn mức cần quản lý duyệt) và nợ đầu kỳ nếu khách đang nợ từ trước.',
+      side: 'top',
+    },
+  ],
+};
+
 const sales: TourDef = {
   id: 'sales',
   title: 'Bán tại quầy',
@@ -354,18 +431,18 @@ const printing: TourDef = {
 };
 
 // Chưa có tour "Có gì mới": 0.1.0 là bản đầu tiên. Bản sau thêm TourDef với whatsNewVersion (xem docs/onboarding.md).
-export const TOURS: TourDef[] = [welcome, storeInfo, products, inventory, lots, orders, sales, reports, printing];
+export const TOURS: TourDef[] = [welcome, storeInfo, products, seasons, inventory, lots, orders, sales, customers, reports, printing];
 
 /**
- * Hành trình đầy đủ theo thứ tự nghiệp vụ tiệm hoa: cài đặt → mặt hàng → nhập hoa theo lô → lô hoa
- * → đơn đặt hoa → bán tại quầy → báo cáo. Màn người dùng không có quyền thì tự bỏ qua
+ * Hành trình đầy đủ theo thứ tự nghiệp vụ tiệm hoa: cài đặt → mặt hàng → giá mùa vụ → nhập hoa theo lô
+ * → lô hoa → đơn đặt hoa → bán tại quầy → khách hàng → báo cáo. Màn người dùng không có quyền thì tự bỏ qua
  * (thợ cắm: Tổng quan → Lô hoa → Đơn đặt hoa; người giao: Tổng quan → Đơn đặt hoa).
  */
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ cài đặt tiệm hoa, nhập hoa theo lô, đơn đặt hoa tới bán tại quầy và xem báo cáo.',
-  tourIds: ['welcome', 'store-info', 'products', 'inventory', 'lots', 'orders', 'sales', 'reports'],
+  tourIds: ['welcome', 'store-info', 'products', 'seasons', 'inventory', 'lots', 'orders', 'sales', 'customers', 'reports'],
   autoStartRoles: ['admin'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];
