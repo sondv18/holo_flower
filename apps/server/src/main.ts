@@ -21,6 +21,7 @@ import { randomToken } from './core/ids.ts';
 import { buildApp } from './http/app.ts';
 import { isSetupDone } from './application/auth.ts';
 import { createBackup, localDay } from './application/backup.ts';
+import { runDailyOrdersExcel } from './application/ordersExcel.ts';
 import { writeLauncherConfig } from './application/system.ts';
 import { reconcileStock } from './application/inventory.ts';
 
@@ -147,6 +148,7 @@ async function main(): Promise<void> {
     if (Date.now() - last > 24 * 3600_000) {
       createBackup(ctx, 'hang-ngay', null).catch((e) => app.log.error(e, 'daily backup failed'));
     }
+    runDailyOrdersExcel(ctx).catch((e) => app.log.error(e, 'daily orders excel failed'));
     const lastCheck = JSON.parse(ctx.getMeta('last_integrity_check') ?? '{"at":0,"kind":"quick"}') as { at: number; kind: string };
     const lastFull = Number(ctx.getMeta('last_full_integrity_at') ?? 0);
     if (Date.now() - lastFull > 7 * 24 * 3600_000) {

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, RotateCcw, Save } from 'lucide-react';
+import { Download, FileSpreadsheet, RotateCcw, Save } from 'lucide-react';
 import { api, ApiError, download, errMsg, request } from '../lib/api.ts';
 import { dt } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { t, tMsg } from '../lib/i18n.ts';
-import { Alert, Button, Card, Field, Input, Modal, PageHeader, Table } from '../components/ui.tsx';
+import { Alert, Button, Card, Field, Input, Modal, PageHeader, Switch, Table } from '../components/ui.tsx';
 
 const size = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.ceil(b / 1024)} KB`);
 
@@ -21,6 +21,7 @@ export default function Backup() {
   const [pw, setPw] = useState('');
   const [restore, setRestore] = useState<{ file?: string; upload?: File } | null>(null);
   const st = q.data?.status;
+  const xl = useQuery({ queryKey: ['orders-excel'], queryFn: () => api.get<{ enabled: boolean; keep: number; items: any[] }>('/admin/orders-excel') });
 
   const backupNow = async () => {
     setBusy(true);
@@ -41,6 +42,16 @@ export default function Backup() {
       toast(t('Đã lưu thư mục sao lưu ngoài'));
       void qc.invalidateQueries({ queryKey: ['settings'] });
       void qc.invalidateQueries({ queryKey: ['backups'] });
+    } catch (e) {
+      toast(errMsg(e), 'error');
+    }
+  };
+  const saveOrdersExcel = async (on: boolean) => {
+    try {
+      await api.put('/settings', { ...settings.data, backupOrdersExcel: on, timezone: undefined });
+      toast(on ? t('Đã bật xuất Excel đơn hàng hằng ngày') : t('Đã tắt xuất Excel đơn hàng hằng ngày'));
+      void qc.invalidateQueries({ queryKey: ['settings'] });
+      void qc.invalidateQueries({ queryKey: ['orders-excel'] });
     } catch (e) {
       toast(errMsg(e), 'error');
     }
@@ -167,6 +178,39 @@ export default function Backup() {
           },
         ]}
       />
+      <Card title={t('Excel đơn hàng hằng ngày')}>
+        <div className="space-y-3 text-sm" data-tour="orders-excel">
+          {can('settings.manage') ? (
+            <Switch
+              checked={settings.data?.backupOrdersExcel ?? xl.data?.enabled ?? true}
+              onChange={(v) => void saveOrdersExcel(v)}
+              label={t('Xuất Excel danh sách đơn hàng mỗi ngày')}
+              hint={t('Sau mỗi ngày bán, tự lưu file Excel các đơn của ngày đó cạnh bản sao lưu (và chép ra thư mục sao lưu ngoài nếu có). Giữ {n} bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.', { n: xl.data?.keep ?? 5 })}
+            />
+          ) : (
+            <div>{xl.data?.enabled ? t('Đang bật: tự lưu Excel đơn hàng mỗi ngày, giữ {n} bản gần nhất.', { n: xl.data.keep }) : t('Đang tắt')}</div>
+          )}
+          {(xl.data?.items.length ?? 0) > 0 ? (
+            <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+              {xl.data!.items.map((f) => (
+                <li key={f.name} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                  <span className="flex items-center gap-2 font-mono text-xs">
+                    <FileSpreadsheet size={14} className="text-emerald-600" /> {f.name}
+                  </span>
+                  <span className="flex items-center gap-3">
+                    <span className="text-xs text-slate-500">{size(f.size)}</span>
+                    <Button size="sm" variant="outline" onClick={() => void download(`/admin/orders-excel/${encodeURIComponent(f.name)}/download`, f.name).catch((e) => toast(errMsg(e), 'error'))}>
+                      <Download size={14} /> {t('Tải về')}
+                    </Button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="text-slate-500">{t('Chưa có file nào. File của một ngày được tạo sau khi ngày đó kết thúc (ngày không có đơn thì không tạo file).')}</div>
+          )}
+        </div>
+      </Card>
       {restore && <RestoreDialog src={restore} onClose={() => setRestore(null)} />}
     </div>
   );

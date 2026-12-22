@@ -185,5 +185,16 @@ const en: Record<string, string> = {
   'Ca của {name}': "{name}'s shift",
   'In phiếu ca': 'Print shift report',
   'đang mở': 'open',
+  // Excel đơn hàng hằng ngày
+  'Đã bật xuất Excel đơn hàng hằng ngày': 'Daily order Excel export turned on',
+  'Đã tắt xuất Excel đơn hàng hằng ngày': 'Daily order Excel export turned off',
+  'Excel đơn hàng hằng ngày': 'Daily order Excel',
+  'Xuất Excel danh sách đơn hàng mỗi ngày': 'Export the order list to Excel every day',
+  'Sau mỗi ngày bán, tự lưu file Excel các đơn của ngày đó cạnh bản sao lưu (và chép ra thư mục sao lưu ngoài nếu có). Giữ {n} bản gần nhất. Mở được bằng Excel hoặc Google Sheets mà không cần phần mềm.': 'After each business day, an Excel file of that day\'s orders is saved next to the backups (and copied to the external backup folder, if set). The latest {n} files are kept. It opens in Excel or Google Sheets without this software.',
+  'Đang bật: tự lưu Excel đơn hàng mỗi ngày, giữ {n} bản gần nhất.': 'On: an order Excel file is saved every day, keeping the latest {n}.',
+  'Chưa có file nào. File của một ngày được tạo sau khi ngày đó kết thúc (ngày không có đơn thì không tạo file).': 'No files yet. A day\'s file is created after that day ends (no file is created for a day without orders).',
+  'Chi tiết hàng': 'Item details',
+  'Đã trả': 'Paid',
+  'Đang tắt': 'Off',
 };
 export default en;
