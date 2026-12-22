@@ -50,7 +50,8 @@ export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cx('h-10 w-full rounded-md border border-slate-300 bg-white px-2 text-sm outline-none focus:border-brand-500', className)} {...rest}>
+    // Có lớp độ rộng riêng (w-36...) thì bỏ w-full: hai lớp cùng thuộc tính, lớp nào thắng tùy thứ tự trong CSS (ô lọc bị giãn hết chiều ngang).
+    <select className={cx('h-10 rounded-md border border-slate-300 bg-white px-2 text-sm outline-none focus:border-brand-500', !/(^|\s)w-/.test(className ?? '') && 'w-full', className)} {...rest}>
       {children}
     </select>
   );
