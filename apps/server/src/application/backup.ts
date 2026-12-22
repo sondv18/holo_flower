@@ -12,7 +12,21 @@ import { Db, LATEST_SCHEMA } from '../db/database.ts';
 import { MIGRATIONS } from '../db/migrations.ts';
 import { currentShift } from './shifts.ts';
 
-const ENC_MAGIC = Buffer.from('PHBAKENC1');
+// Đuôi file sao lưu của HOLO Flower. Bản 0.1.0 lỡ dùng đuôi .phbak / header PHBAKENC1 (sót từ khuôn nhà thuốc):
+// bản mới ghi .flbak / FLBAKENC1 nhưng vẫn đọc, liệt kê, tải về và khôi phục được file cũ.
+export const BACKUP_EXT = '.flbak';
+export const LEGACY_BACKUP_EXTS = ['.phbak'] as const;
+const ENC_MAGIC = Buffer.from('FLBAKENC1');
+const LEGACY_ENC_MAGICS = [Buffer.from('PHBAKENC1')];
+
+/** File có phải bản sao lưu (đuôi mới hoặc đuôi cũ) không. */
+export function isBackupFileName(name: string): boolean {
+  return [BACKUP_EXT, ...LEGACY_BACKUP_EXTS].some((e) => name.toLowerCase().endsWith(e));
+}
+
+function isEncrypted(buf: Buffer): boolean {
+  return [ENC_MAGIC, ...LEGACY_ENC_MAGICS].some((m) => buf.subarray(0, m.length).equals(m));
+}
 const KEEP = 14;
 
 export interface Manifest {
@@ -128,7 +142,7 @@ export async function createBackup(ctx: AppContext, reason: string, actor: Actor
       let out: Buffer = Buffer.from(zipSync({ 'manifest.json': strToU8(JSON.stringify(manifest, null, 2)), 'flower.db': bytes }, { level: 6 }));
       const enc = encryptWithStoredKey(ctx, out);
       if (enc) out = enc;
-      const name = `FlowerHoloAI_${stamp(ctx, at)}_${reason}.phbak`;
+      const name = `FlowerHoloAI_${stamp(ctx, at)}_${reason}${BACKUP_EXT}`;
       const file = path.join(dir, name);
       fs.writeFileSync(file, out);
       prune(dir);
@@ -166,7 +180,7 @@ export async function createBackup(ctx: AppContext, reason: string, actor: Actor
 function prune(dir: string): void {
   const files = fs
     .readdirSync(dir)
-    .filter((f) => f.startsWith('FlowerHoloAI_') && f.endsWith('.phbak'))
+    .filter((f) => f.startsWith('FlowerHoloAI_') && isBackupFileName(f))
     .sort()
     .reverse();
   for (const f of files.slice(KEEP)) fs.rmSync(path.join(dir, f), { force: true });
@@ -176,7 +190,7 @@ export function listBackups(ctx: AppContext) {
   const dir = backupDir(ctx);
   return fs
     .readdirSync(dir)
-    .filter((f) => f.endsWith('.phbak'))
+    .filter((f) => isBackupFileName(f))
     .sort()
     .reverse()
     .map((f) => {
@@ -211,7 +225,7 @@ export interface ValidatedBackup {
 export function validateBackup(ctx: AppContext, buf: Buffer, password?: string): ValidatedBackup {
   let data = buf;
   let encrypted = false;
-  if (buf.subarray(0, ENC_MAGIC.length).equals(ENC_MAGIC)) {
+  if (isEncrypted(buf)) {
     data = decrypt(buf, password);
     encrypted = true;
   }
@@ -269,7 +283,7 @@ export async function restoreBackup(ctx: AppContext, actor: Actor, buf: Buffer, 
 }
 
 export function readBackupFile(ctx: AppContext, name: string): Buffer {
-  if (!/^[\w.-]+\.phbak$/.test(name)) throw badRequest('Tên file không hợp lệ');
+  if (!/^[\w.-]+\.(flbak|phbak)$/.test(name)) throw badRequest('Tên file không hợp lệ');
   const f = path.join(backupDir(ctx), name);
   if (!fs.existsSync(f)) throw badRequest('Không tìm thấy file sao lưu');
   return fs.readFileSync(f);

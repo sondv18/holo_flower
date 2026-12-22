@@ -26,7 +26,7 @@ afterEach(async () => {
 });
 
 async function serverEnv(extDir: string | null = null): Promise<{ app: FastifyInstance; ctx: AppContext; dir: string }> {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phholo-srv-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flholo-srv-'));
   const db = new Db(':memory:');
   db.migrate();
   const ctx = new AppContext(db, {
@@ -122,7 +122,7 @@ describe('Chế độ máy chủ', () => {
   });
 
   it('S06 thư mục sao lưu ngoài cố định theo cấu hình máy chủ, không đổi được từ trình duyệt', async () => {
-    const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'phholo-ext-'));
+    const ext = fs.mkdtempSync(path.join(os.tmpdir(), 'flholo-ext-'));
     const { app } = await serverEnv(ext);
     const { cookie, csrf } = await setupAndLogin(app);
     const cur = (await app.inject({ method: 'GET', url: '/api/v1/settings', headers: h({ cookie }) })).json();
@@ -132,6 +132,6 @@ describe('Chế độ máy chủ', () => {
     expect(put.json().backupExternalDir).toBe(ext);
     const b = await app.inject({ method: 'POST', url: '/api/v1/admin/backups', headers: h({ cookie, 'x-csrf-token': csrf }) });
     expect(b.statusCode).toBe(200);
-    expect(fs.readdirSync(ext).some((f) => f.endsWith('.phbak'))).toBe(true);
+    expect(fs.readdirSync(ext).some((f) => f.endsWith('.flbak'))).toBe(true);
   });
 });

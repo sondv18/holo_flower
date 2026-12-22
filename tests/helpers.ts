@@ -17,7 +17,7 @@ export interface TestEnv {
 }
 
 export async function makeEnv(opts: { sample?: boolean; file?: boolean } = {}): Promise<TestEnv> {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phholo-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flholo-'));
   const db = new Db(opts.file ? path.join(dir, 'flower.db') : ':memory:');
   db.migrate();
   const clock = { now: Date.UTC(2026, 11, 14, 3, 0, 0) }; // 10:00 giờ VN

@@ -184,7 +184,7 @@ describe('Nghiệm thu', () => {
     env = await makeEnv({ file: true, sample: true });
     admin = await Client.login(env);
     const b = await admin.ok<any>('POST', '/admin/backups');
-    expect(b.file).toMatch(/\.phbak$/);
+    expect(b.file).toMatch(/\.flbak$/);
     const list = await admin.ok<any>('GET', '/admin/backups');
     expect(list.items.length).toBe(1);
     const v = await admin.ok<any>('POST', `/admin/restore/validate?file=${encodeURIComponent(b.file)}`);
@@ -211,6 +211,36 @@ describe('Nghiệm thu', () => {
     expect((await admin.post(`/admin/restore/validate?file=${b.file}`)).json().code).toBe('PASSWORD_REQUIRED');
     expect((await admin.post(`/admin/restore/validate?file=${b.file}`, {}, { 'x-backup-password': 'sai-mat-khau' })).json().code).toBe('WRONG_PASSWORD');
     expect((await admin.post(`/admin/restore/validate?file=${b.file}`, {}, { 'x-backup-password': 'matkhau-saoluu' })).statusCode).toBe(200);
+    expect(fs.readFileSync(`${env.dir}/backups/${b.file}`).subarray(0, 9).toString()).toBe('FLBAKENC1');
+  });
+
+  it('T09c: vẫn nhận file sao lưu .phbak của bản 0.1.0 (thường và mã hóa PHBAKENC1)', async () => {
+    await env.close();
+    env = await makeEnv({ file: true });
+    admin = await Client.login(env);
+    // Bản thường: đổi tên file mới sang đuôi cũ, phải liệt kê, kiểm tra, tải về và khôi phục được
+    const b = await admin.ok<any>('POST', '/admin/backups');
+    const oldName = b.file.replace(/\.flbak$/, '.phbak');
+    fs.renameSync(`${env.dir}/backups/${b.file}`, `${env.dir}/backups/${oldName}`);
+    const list = await admin.ok<any>('GET', '/admin/backups');
+    expect(list.items.map((i: any) => i.name)).toContain(oldName);
+    expect((await admin.ok<any>('POST', `/admin/restore/validate?file=${encodeURIComponent(oldName)}`)).manifest.app).toBe('flower-holoai');
+    const up = await admin.req('POST', '/admin/restore/validate', fs.readFileSync(`${env.dir}/backups/${oldName}`), { 'content-type': 'application/octet-stream' });
+    expect(up.statusCode).toBe(200);
+    const r = await admin.ok<any>('POST', `/admin/restore?file=${encodeURIComponent(oldName)}`);
+    expect(r.preBackup).toMatch(/\.flbak$/);
+    // Bản mã hóa cũ: header PHBAKENC1 (cùng độ dài, cùng bố cục) vẫn giải mã được
+    admin = await Client.login(env);
+    await admin.ok('PUT', '/admin/backup-password', { password: 'matkhau-saoluu' });
+    const e = await admin.ok<any>('POST', '/admin/backups');
+    const buf = Buffer.from(fs.readFileSync(`${env.dir}/backups/${e.file}`));
+    Buffer.from('PHBAKENC1').copy(buf, 0);
+    const encOld = e.file.replace(/\.flbak$/, '.phbak');
+    fs.writeFileSync(`${env.dir}/backups/${encOld}`, buf);
+    expect((await admin.post(`/admin/restore/validate?file=${encOld}`)).json().code).toBe('PASSWORD_REQUIRED');
+    expect((await admin.post(`/admin/restore/validate?file=${encOld}`, {}, { 'x-backup-password': 'matkhau-saoluu' })).statusCode).toBe(200);
+    // tên file khác đuôi vẫn bị từ chối
+    expect((await admin.post('/admin/restore/validate?file=abc.zip')).statusCode).toBe(422);
   });
 
   it('T13: quét barcode thùng (x24) khi tồn 30 lon -> còn 6 lon', async () => {

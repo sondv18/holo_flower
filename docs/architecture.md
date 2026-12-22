@@ -7,7 +7,7 @@ FlowerHoloAI.exe (C# launcher, khay hệ thống)
 runtime\node.exe server\main.cjs   msedge --app=http://127.0.0.1:<port>/pos --kiosk-printing
    │  Fastify 127.0.0.1 only  ◄────┘  (React SPA từ web\)
    ▼
-%LOCALAPPDATA%\FlowerHoloAI\data\flower.db (SQLite WAL) + backups\*.phbak + logs\
+%LOCALAPPDATA%\FlowerHoloAI\data\flower.db (SQLite WAL) + backups\*.flbak + logs\
 ```
 
 ## Nguyên tắc dữ liệu
@@ -26,7 +26,7 @@ runtime\node.exe server\main.cjs   msedge --app=http://127.0.0.1:<port>/pos --ki
 - Endpoint launcher dùng token ngẫu nhiên trong file `data/launcher.token`.
 
 ## Sao lưu
-`.phbak` = zip(manifest.json, flower.db) tạo bằng `DatabaseSync.backup()` (an toàn khi đang chạy); tùy chọn mã hóa AES-256-GCM (header `PHBAKENC1`, khóa dẫn xuất scrypt). Khôi phục: kiểm tra checksum, schema, `integrity_check` trên bản tạm, tự sao lưu bản hiện tại trước khi thay.
+`.flbak` = zip(manifest.json, flower.db) tạo bằng `DatabaseSync.backup()` (an toàn khi đang chạy); tùy chọn mã hóa AES-256-GCM (header `FLBAKENC1`, khóa dẫn xuất scrypt). Khôi phục: kiểm tra checksum, schema, `integrity_check` trên bản tạm, tự sao lưu bản hiện tại trước khi thay.
 
 ## In
 - Hóa đơn: iframe ẩn tải `/print/sale/:id?auto=1` ⇒ `window.print()`; với `--kiosk-printing` đi thẳng máy in mặc định.

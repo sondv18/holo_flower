@@ -76,8 +76,8 @@ Phần mềm tự sao lưu trước khi nâng cấp dữ liệu.
 
 ## 7. Chuyển dữ liệu từ máy tính lên máy chủ
 
-1. Trên bản cài Windows: **Sao lưu & khôi phục**, bấm **Sao lưu ngay**, rồi **Tải về** file `.phbak`.
-2. Trên máy chủ: thiết lập cửa hàng lần đầu (tạm thời, sẽ bị thay), vào **Sao lưu & khôi phục**, chọn **Khôi phục từ file**, chọn file `.phbak` vừa tải.
+1. Trên bản cài Windows: **Sao lưu & khôi phục**, bấm **Sao lưu ngay**, rồi **Tải về** file `.flbak`.
+2. Trên máy chủ: thiết lập cửa hàng lần đầu (tạm thời, sẽ bị thay), vào **Sao lưu & khôi phục**, chọn **Khôi phục từ file**, chọn file `.flbak` vừa tải (file `.phbak` của bản 0.1.0 vẫn khôi phục được).
 
 Làm ngược lại để chuyển từ máy chủ về máy tính.
 

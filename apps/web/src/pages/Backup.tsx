@@ -135,8 +135,8 @@ export default function Backup() {
         {can('backup.restore') && (
           <Card title={t('Khôi phục từ file')}>
             <div className="space-y-2 text-sm">
-              <div>{t('Chọn file .phbak (từ USB hoặc máy khác):')}</div>
-              <input type="file" accept=".phbak" onChange={(e) => e.target.files?.[0] && setRestore({ upload: e.target.files[0] })} />
+              <div>{t('Chọn file sao lưu .flbak hoặc .phbak (từ USB hoặc máy khác):')}</div>
+              <input type="file" accept=".flbak,.phbak" onChange={(e) => e.target.files?.[0] && setRestore({ upload: e.target.files[0] })} />
             </div>
           </Card>
         )}
