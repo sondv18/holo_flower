@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+.git
+.github
+.tools
+.devdata
+release
+data
+launcher
+installer
+docs
+!docs/user-guide/HUONG-DAN-NHANH.txt
+tests
+*.db
+*.log

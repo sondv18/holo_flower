@@ -1,0 +1,87 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: write  # để tạo GitHub Release khi đẩy tag v*
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - run: pnpm package
+        env:
+          MAKENSIS: C:\Program Files (x86)\NSIS\makensis.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlowerHoloAI-release
+          path: |
+            release/*.zip
+            release/*.exe
+      - name: Tạo GitHub Release (chỉ khi đẩy tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: HOLO Flower ${{ github.ref_name }}
+          body_path: docs/release-notes/${{ github.ref_name }}.md
+          files: |
+            release/*.zip
+            release/*.exe
+          fail_on_unmatched_files: true
+
+  # Bản máy chủ (VPS): build image Docker; khi đẩy tag v* thì đẩy lên GHCR (ghcr.io/sondv18/holo_flower)
+  docker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Đăng nhập GHCR
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Nhãn phiên bản
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          load: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+          tags: ${{ steps.meta.outputs.tags || 'flower-holoai:ci' }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Chạy thử image (chế độ máy chủ)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          docker run -d --name flower -e FL_PUBLIC_HOSTS=cuahanghoa.example.test -p 48300:48300 flower-holoai:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:48300/api/v1/health/ready && break; sleep 2; done
+          curl -fs http://127.0.0.1:48300/api/v1/setup/status | grep '"mode":"server"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:48300/api/v1/health/ready)" = 421
+          docker logs flower | grep 'Mã khởi tạo'

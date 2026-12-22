@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# HOLO Flower chạy trên VPS: Caddy (HTTPS tự động) -> HOLO Flower. Cấu hình trong file .env cạnh file này.
+# Chạy:      docker compose up -d
+# Mã khởi tạo lần đầu:  docker compose logs flower
+# Cập nhật:  docker compose pull && docker compose up -d
+services:
+  flower:
+    image: ghcr.io/sondv18/holo_flower:${FL_VERSION:-0}
+    restart: unless-stopped
+    environment:
+      FL_PUBLIC_HOSTS: ${FL_DOMAIN:?Khai báo FL_DOMAIN trong file .env}
+      FL_EXTERNAL_BACKUP_DIR: /backup-ext
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ./data:/data
+      - ./backup-ext:/backup-ext
+    # Không mở cổng ứng dụng ra ngoài: chỉ Caddy truy cập được qua mạng nội bộ Docker.
+    expose:
+      - "48300"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - flower
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      FL_DOMAIN: ${FL_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-data:/data
+      - ./caddy-config:/config

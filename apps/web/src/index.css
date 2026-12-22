@@ -1,0 +1,165 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+/* Màu chủ đạo đổi được trong Cài đặt > Giao diện (lib/theme.ts ghi --accent-raw-*). */
+@theme inline {
+  --color-brand-50: var(--accent-50);
+  --color-brand-100: var(--accent-100);
+  --color-brand-500: var(--accent-500);
+  --color-brand-600: var(--accent-600);
+  --color-brand-700: var(--accent-700);
+  --color-brand-800: var(--accent-800);
+}
+:root {
+  --accent-raw-50: #f0fdfa;
+  --accent-raw-100: #ccfbf1;
+  --accent-raw-500: #14b8a6;
+  --accent-raw-600: #0d9488;
+  --accent-raw-700: #0f766e;
+  --accent-raw-800: #115e59;
+  --accent-50: var(--accent-raw-50);
+  --accent-100: var(--accent-raw-100);
+  --accent-500: var(--accent-raw-500);
+  --accent-600: var(--accent-raw-600);
+  --accent-700: var(--accent-raw-700);
+  --accent-800: var(--accent-raw-800);
+  /* Màu nền menu (Cài đặt > Giao diện > Màu menu), lib/theme.ts ghi đè */
+  --menu-900: #0f172a;
+  --menu-800: #1e293b;
+  --menu-700: #334155;
+  --menu-600: #475569;
+}
+
+/* Vùng menu (cột trái, thanh ngang, thanh tab đơn) gắn .menu-surface: thang xám đậm đổi theo màu menu đã chọn.
+   Chọn lọc cao hơn [data-theme='dark'] .theme-fixed để chế độ tối vẫn giữ màu menu. */
+.menu-surface.theme-fixed,
+[data-theme] .menu-surface.theme-fixed {
+  --color-slate-600: var(--menu-600);
+  --color-slate-700: var(--menu-700);
+  --color-slate-800: var(--menu-800);
+  --color-slate-900: var(--menu-900);
+}
+/* Danh sách thả xuống (nền trắng) nằm trong menu: trả lại thang xám gốc cho chữ/viền */
+.menu-surface .theme-unfixed {
+  --color-slate-600: oklch(44.6% 0.043 257.281);
+  --color-slate-700: oklch(37.2% 0.044 257.287);
+  --color-slate-800: oklch(27.9% 0.041 260.031);
+  --color-slate-900: oklch(20.8% 0.042 265.755);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-slate-100 text-slate-800 antialiased;
+}
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+@media print {
+  body {
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* ---------- Chế độ tối (chỉ trên màn hình; bản in luôn nền trắng) ----------
+   Đảo thang màu xám (slate) và làm tối các màu nhạt; vùng vốn đã tối (thanh menu, thanh tab bán hàng…)
+   gắn class .theme-fixed để giữ nguyên màu gốc. */
+@media screen {
+  [data-theme='dark'],
+  [data-theme='dark'] .theme-unfixed {
+    --surface: oklch(25% 0.035 262);
+    --color-slate-50: oklch(29% 0.038 260);
+    --color-slate-100: oklch(18% 0.035 265);
+    --color-slate-200: oklch(35% 0.04 258);
+    --color-slate-300: oklch(43% 0.04 257);
+    --color-slate-400: oklch(62% 0.035 256);
+    --color-slate-500: oklch(71% 0.03 256);
+    --color-slate-600: oklch(79% 0.025 255);
+    --color-slate-700: oklch(87% 0.018 254);
+    --color-slate-800: oklch(92% 0.012 255);
+    --color-slate-900: oklch(96% 0.007 248);
+    --color-red-50: oklch(28% 0.07 25);
+    --color-red-100: oklch(33% 0.09 25);
+    --color-red-200: oklch(42% 0.12 25);
+    --color-emerald-50: oklch(28% 0.045 165);
+    --color-emerald-100: oklch(33% 0.06 165);
+    --color-emerald-200: oklch(42% 0.08 165);
+    --color-amber-50: oklch(29% 0.05 75);
+    --color-amber-100: oklch(34% 0.07 75);
+    --color-amber-200: oklch(43% 0.09 75);
+    --color-sky-50: oklch(28% 0.05 235);
+    --color-sky-100: oklch(33% 0.065 235);
+    --color-sky-200: oklch(42% 0.08 235);
+    --accent-50: color-mix(in oklab, var(--accent-raw-600) 20%, var(--surface));
+    --accent-100: color-mix(in oklab, var(--accent-raw-600) 32%, var(--surface));
+  }
+  [data-theme='dark'] .bg-white {
+    background-color: var(--surface);
+  }
+  /* Chữ màu đậm trên nền nhạt -> chữ sáng trên nền tối */
+  [data-theme='dark'] .text-brand-700,
+  [data-theme='dark'] .text-brand-800 {
+    color: color-mix(in oklab, var(--accent-raw-500) 55%, white);
+  }
+  [data-theme='dark'] .text-red-700,
+  [data-theme='dark'] .text-red-800 {
+    color: oklch(80% 0.11 25);
+  }
+  [data-theme='dark'] .text-emerald-700,
+  [data-theme='dark'] .text-emerald-800 {
+    color: oklch(82% 0.12 165);
+  }
+  [data-theme='dark'] .text-amber-800,
+  [data-theme='dark'] .text-amber-900 {
+    color: oklch(86% 0.11 85);
+  }
+  [data-theme='dark'] .text-sky-700,
+  [data-theme='dark'] .text-sky-800 {
+    color: oklch(82% 0.09 235);
+  }
+  [data-theme='dark'] .text-red-600 {
+    color: oklch(70% 0.17 25);
+  }
+  [data-theme='dark'] .text-emerald-600 {
+    color: oklch(74% 0.15 165);
+  }
+  [data-theme='dark'] .text-brand-600 {
+    color: color-mix(in oklab, var(--accent-raw-500) 80%, white);
+  }
+  /* Vùng luôn tối: giữ thang xám gốc */
+  [data-theme='dark'] .theme-fixed {
+    --color-slate-50: oklch(98.4% 0.003 247.858);
+    --color-slate-100: oklch(96.8% 0.007 247.896);
+    --color-slate-200: oklch(92.9% 0.013 255.508);
+    --color-slate-300: oklch(86.9% 0.022 252.894);
+    --color-slate-400: oklch(70.4% 0.04 256.788);
+    --color-slate-500: oklch(55.4% 0.046 257.417);
+    --color-slate-600: oklch(44.6% 0.043 257.281);
+    --color-slate-700: oklch(37.2% 0.044 257.287);
+    --color-slate-800: oklch(27.9% 0.041 260.031);
+    --color-slate-900: oklch(20.8% 0.042 265.755);
+  }
+  /* Thanh tab đơn ở màn bán hàng: tab đang chọn liền với nền trang tối */
+  [data-theme='dark'] .pos-tabbar {
+    background-color: color-mix(in oklab, var(--menu-900) 70%, black);
+  }
+  [data-theme='dark'] .pos-tabbar .pos-tab-active {
+    background-color: oklch(18% 0.035 265);
+    color: oklch(96% 0.007 248);
+  }
+  [data-theme='dark'] input::placeholder,
+  [data-theme='dark'] textarea::placeholder {
+    color: oklch(55% 0.03 256);
+  }
+}

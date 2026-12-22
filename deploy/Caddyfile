@@ -1,0 +1,5 @@
+# Caddy tự xin chứng chỉ HTTPS (Let's Encrypt) cho tên miền khai báo trong .env
+{$FL_DOMAIN} {
+	encode gzip
+	reverse_proxy flower:48300
+}
