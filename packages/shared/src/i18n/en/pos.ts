@@ -75,6 +75,7 @@ const en: Record<string, string> = {
 
   // Thanh toán
   'Giờ máy tính có vẻ sai': 'The computer clock looks wrong',
+  'Giờ máy tính đang sớm hơn giao dịch gần nhất ({time}). Hãy kiểm tra ngày giờ hệ thống.': 'The computer clock is earlier than the latest transaction ({time}). Please check the system date and time.',
   'Vẫn ghi nhận đơn với giờ hiện tại?': 'Record the order with the current time anyway?',
   'Vẫn thanh toán': 'Pay anyway',
   'Đơn vừa được cập nhật. Kiểm tra lại số tiền rồi bấm Hoàn tất lần nữa.': 'The order was just updated. Check the amount and press Complete again.',
