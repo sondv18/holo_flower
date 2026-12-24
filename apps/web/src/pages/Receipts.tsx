@@ -7,7 +7,7 @@ import { lineGross } from '@flower/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { dt, money, qty } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { t } from '../lib/i18n.ts';
+import { t, viDates } from '../lib/i18n.ts';
 import { confirmDialog } from '../components/dialogs.tsx';
 import { ProductSearch } from '../components/ProductSearch.tsx';
 import { Alert, Badge, Button, Checkbox, Field, Input, Modal, MoneyInput, PageHeader, QtyInput, Select, Table, Textarea } from '../components/ui.tsx';
@@ -282,7 +282,7 @@ function ReceiptEditor({ id, onClose }: { id: string | null; onClose: () => void
                   {!it.trackLots ? null : editable ? (
                     <Input className="h-8" type="date" value={it.expiryDate ?? ''} onChange={(e) => setItems(items!.map((x, j) => (j === i ? { ...x, expiryDate: e.target.value } : x)))} />
                   ) : (
-                    <span>{it.expiryDate}</span>
+                    <span>{viDates(it.expiryDate)}</span>
                   )}
                 </td>
                 <td className="pl-2">

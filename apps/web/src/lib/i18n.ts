@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Ngôn ngữ giao diện: lưu trên máy (localStorage), mặc định tiếng Việt. Bản dịch có sẵn trong @flower/shared.
 import { translate, translateMessage, type Lang } from '@flower/shared';
+export { viDates } from '@flower/shared';
 import { useApp } from './store.ts';
 
 const KEY = 'fl.lang';

@@ -8,7 +8,7 @@ import { api, errMsg, newIdemKey } from '../lib/api.ts';
 import { dt, money, qty } from '../lib/format.ts';
 import { printUrl } from '../lib/print.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { t } from '../lib/i18n.ts';
+import { t, viDates } from '../lib/i18n.ts';
 import { Alert, Badge, Button, Field, Input, Modal, PageHeader, QtyInput, Select, Table, Tabs, Textarea } from '../components/ui.tsx';
 import { WASTE_REASONS, WASTE_REASON_LABELS, type WasteReason } from '@flower/shared';
 import { ExpiryBadge, LOT_STATUS } from './Lots.tsx';
@@ -211,7 +211,7 @@ function DocEditor({ type, presetLot, onClose }: { type: DocType; presetLot: str
               .map((l: any) => (
                 <button key={l.id} className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-3 py-1.5 text-left hover:bg-brand-50" onClick={() => add(l)}>
                   <span>
-                    {l.name} · <span className="font-mono">{l.lotNo}</span> · {l.expiryDate} <ExpiryBadge state={l.expiryState} daysLeft={l.daysLeft} />{' '}
+                    {l.name} · <span className="font-mono">{l.lotNo}</span> · {viDates(l.expiryDate)} <ExpiryBadge state={l.expiryState} daysLeft={l.daysLeft} />{' '}
                     {l.status !== 'active' && <Badge color={LOT_STATUS[l.status as 'active'][1]}>{t(LOT_STATUS[l.status as 'active'][0])}</Badge>}
                   </span>
                   <span className="tabular">
@@ -237,7 +237,7 @@ function DocEditor({ type, presetLot, onClose }: { type: DocType; presetLot: str
               <tr key={l.lot.id} className="border-t border-slate-100">
                 <td className="py-1.5">{l.lot.name}</td>
                 <td className="font-mono">{l.lot.lotNo}</td>
-                <td>{l.lot.expiryDate}</td>
+                <td>{viDates(l.lot.expiryDate)}</td>
                 <td className="text-right tabular">
                   {qty(l.lot.qtyMilli)} {l.lot.unitName}
                 </td>

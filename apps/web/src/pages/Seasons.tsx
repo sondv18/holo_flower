@@ -8,7 +8,7 @@ import { seasonPrice } from '@flower/shared';
 import { api, errMsg } from '../lib/api.ts';
 import { money } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { t } from '../lib/i18n.ts';
+import { t, viDates } from '../lib/i18n.ts';
 import { ProductSearch } from '../components/ProductSearch.tsx';
 import { Alert, Badge, Button, Checkbox, Field, Input, Modal, MoneyInput, PageHeader, Table } from '../components/ui.tsx';
 
@@ -65,7 +65,7 @@ export default function Seasons() {
                 </span>
               ),
             },
-            { key: 'd', header: t('Từ ngày - đến ngày'), render: (r) => `${r.startDate} → ${r.endDate}` },
+            { key: 'd', header: t('Từ ngày - đến ngày'), render: (r) => `${viDates(r.startDate)} → ${viDates(r.endDate)}` },
             { key: 'm', header: t('Tăng giá chung'), align: 'right', render: (r) => (r.markupBp ? `${r.markupBp > 0 ? '+' : ''}${r.markupBp / 100}%` : '—') },
             { key: 'i', header: t('Giá riêng'), align: 'right', render: (r) => t('{n} mặt hàng', { n: r.items.length }) },
           ]}

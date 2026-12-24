@@ -7,7 +7,7 @@ import { WASTE_REASON_LABELS } from '@flower/shared';
 import { api } from '../lib/api.ts';
 import { dt, money, qty } from '../lib/format.ts';
 import { autoPrint } from '../lib/print.ts';
-import { t } from '../lib/i18n.ts';
+import { t, viDates } from '../lib/i18n.ts';
 import { useStoreSettings } from './PrintShell.tsx';
 
 export default function PrintLotDoc() {
@@ -87,7 +87,7 @@ export default function PrintLotDoc() {
               <td className="c">{k + 1}</td>
               <td>{i.name}</td>
               <td>{i.lotNo}</td>
-              <td>{i.expiryDate}</td>
+              <td>{viDates(i.expiryDate)}</td>
               <td>{i.unitName}</td>
               <td className="r">{qty(i.qtyMilli)}</td>
               <td className="r">{money(i.valueMinor)}</td>

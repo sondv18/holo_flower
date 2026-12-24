@@ -7,7 +7,7 @@ import { Download, Search } from 'lucide-react';
 import { api, download, errMsg } from '../lib/api.ts';
 import { dt, money, qty, todayIso } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
-import { t } from '../lib/i18n.ts';
+import { t, viDates } from '../lib/i18n.ts';
 import { Alert, Badge, Button, Field, Input, Modal, PageHeader, Select, Stat, Table, Tabs, Textarea } from '../components/ui.tsx';
 
 type Filter = 'attention' | 'near' | 'expired' | 'all';
@@ -91,8 +91,8 @@ export default function Lots() {
             ),
           },
           { key: 'l', header: t('Số lô'), render: (r: any) => <span className="font-mono">{r.lotNo}</span> },
-          { key: 'r', header: t('Ngày nhập'), render: (r: any) => r.receivedDate ?? '—' },
-          { key: 'e', header: t('Hạn tươi'), render: (r: any) => r.expiryDate },
+          { key: 'r', header: t('Ngày nhập'), render: (r: any) => viDates(r.receivedDate ?? '—') },
+          { key: 'e', header: t('Hạn tươi'), render: (r: any) => viDates(r.expiryDate) },
           { key: 'd', header: t('Tình trạng'), render: (r: any) => <ExpiryBadge state={r.expiryState} daysLeft={r.daysLeft} /> },
           { key: 's', header: t('Trạng thái lô'), render: (r: any) => <Badge color={LOT_STATUS[r.status as LotStatus][1]}>{t(LOT_STATUS[r.status as LotStatus][0])}</Badge> },
           { key: 'q', header: t('Tồn'), align: 'right', render: (r: any) => `${qty(r.qtyMilli)} ${r.unitName}` },
@@ -168,8 +168,8 @@ function LotDetail({ id, onClose }: { id: string; onClose: () => void }) {
     <Modal open size="xl" onClose={onClose} title={t('Lô {lot} · {name}', { lot: lot.lotNo, name: lot.name })}>
       <div className="space-y-4 text-sm">
         <div className="grid gap-2 sm:grid-cols-4">
-          <Info label={t('Hạn tươi')} value={<>{lot.expiryDate} <ExpiryBadge state={lot.expiryState} daysLeft={lot.daysLeft} /></>} />
-          <Info label={t('Ngày nhập')} value={lot.receivedDate ?? '—'} />
+          <Info label={t('Hạn tươi')} value={<>{viDates(lot.expiryDate)} <ExpiryBadge state={lot.expiryState} daysLeft={lot.daysLeft} /></>} />
+          <Info label={t('Ngày nhập')} value={viDates(lot.receivedDate ?? '—')} />
           <Info label={t('Tồn')} value={`${qty(lot.qtyMilli)} ${lot.unitName}`} />
           <Info label={t('Trạng thái lô')} value={<Badge color={LOT_STATUS[lot.status as LotStatus][1]}>{t(LOT_STATUS[lot.status as LotStatus][0])}</Badge>} />
         </div>
@@ -283,7 +283,7 @@ function LotDetail({ id, onClose }: { id: string; onClose: () => void }) {
               <Section title={t('Lịch sử gia hạn tươi')}>
                 {lot.extensions.map((e: any, i: number) => (
                   <div key={i}>
-                    {dt(e.at)} · {e.fromDate} → {e.toDate} · {e.reason} · {e.actorName}
+                    {dt(e.at)} · {viDates(e.fromDate)} → {viDates(e.toDate)} · {e.reason} · {e.actorName}
                     {e.approverName ? ` (${t('duyệt')}: ${e.approverName})` : ''}
                   </div>
                 ))}
