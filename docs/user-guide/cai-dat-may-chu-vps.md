@@ -100,3 +100,13 @@ Làm ngược lại để chuyển từ máy chủ về máy tính.
 | `FL_TRUST_PROXY` | `loopback,uniquelocal` | Proxy tin cậy để lấy IP thật của người dùng |
 | `FL_SETUP_TOKEN` | tự sinh | Mã khởi tạo lần đầu |
 | `FL_EXTERNAL_BACKUP_DIR` | `/backup-ext` | Thư mục chép thêm mỗi bản sao lưu |
+
+## Quên mật khẩu chủ hoặc quản trị
+
+Trên máy chủ, vào thư mục cài đặt rồi chạy:
+
+```bash
+docker compose exec flower node server/main.cjs reset-password
+```
+
+Lệnh in ra mật khẩu tạm. Đăng nhập bằng mật khẩu này rồi đổi ngay. Có nhiều tài khoản thì thêm tên đăng nhập ở cuối lệnh. Dữ liệu giữ nguyên.

@@ -57,6 +57,7 @@ import { AppError, badRequest, forbidden } from '../core/errors.ts';
 import { safeEqual } from '../core/security.ts';
 import { SESSION_COOKIE, reqLang } from './app.ts';
 import * as auth from '../application/auth.ts';
+import { resetTopPassword, topAccounts } from '../application/recovery.ts';
 import * as catalog from '../application/catalog.ts';
 import * as partners from '../application/partners.ts';
 import * as inventory from '../application/inventory.ts';
@@ -928,6 +929,16 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext, opts
     if (!auth.isSetupDone(ctx)) return { ok: false };
     const r = await backup.createBackup(ctx, 'thu-cong', null);
     return { ok: true, file: path.basename(r.file), external: r.external, externalError: r.externalError };
+  });
+  // Đặt lại mật khẩu khi chủ quên (biểu tượng cạnh đồng hồ). Danh sách dạng văn bản: mỗi dòng tên đăng nhập<TAB>họ tên.
+  app.get(`${base}/launcher/accounts`, async (_req, reply) => {
+    const list = auth.isSetupDone(ctx) ? topAccounts(ctx) : [];
+    return reply.type('text/plain; charset=utf-8').send(list.map((a) => `${a.username}\t${a.fullName.replace(/\s+/g, ' ')}\n`).join(''));
+  });
+  app.post(`${base}/launcher/reset-password`, async (req) => {
+    const b = (req.body ?? {}) as { username?: unknown; password?: unknown };
+    resetTopPassword(ctx, String(b.username ?? ''), String(b.password ?? ''), 'launcher');
+    return { ok: true };
   });
   app.post(`${base}/launcher/shutdown`, async (_req, reply) => {
     if (auth.isSetupDone(ctx)) {

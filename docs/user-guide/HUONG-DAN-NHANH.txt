@@ -9,6 +9,8 @@ HOLO Flower - HƯỚNG DẪN NHANH
      trình duyệt (hoặc Sao chép địa chỉ rồi dán vào trình duyệt). Chỉ mở được trên
      chính máy này; máy khác/điện thoại muốn vào thì dùng bản cài máy chủ (VPS).
    - Lần đầu: nhập tên cửa hàng, tạo tài khoản chủ cửa hàng (mật khẩu + mã PIN).
+   - Quên mật khẩu chủ/quản trị: chuột phải biểu tượng khay > Đặt lại mật khẩu.
+     Dữ liệu giữ nguyên, không cần cài lại.
 
 2. BÁN HÀNG
    - Mở ca: nhập tiền mặt đầu ca (bắt buộc trước khi bán).

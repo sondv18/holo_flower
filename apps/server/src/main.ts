@@ -20,6 +20,7 @@ import { AppContext, type ServerOptions } from './core/context.ts';
 import { randomToken } from './core/ids.ts';
 import { buildApp } from './http/app.ts';
 import { isSetupDone } from './application/auth.ts';
+import { resetPasswordCli } from './application/recovery.ts';
 import { createBackup, localDay } from './application/backup.ts';
 import { runDailyOrdersExcel } from './application/ordersExcel.ts';
 import { writeLauncherConfig } from './application/system.ts';
@@ -72,6 +73,11 @@ function serverOptions(dataDir: string): ServerOptions | null {
 
 async function main(): Promise<void> {
   const dataDir = path.resolve(process.env.FL_DATA_DIR ?? defaultDataDir());
+  // Chủ quên mật khẩu: node server/main.cjs reset-password [tên đăng nhập]
+  if (process.argv[2] === 'reset-password') {
+    process.exitCode = resetPasswordCli(dataDir, 'flower.db', process.argv[3]);
+    return;
+  }
   fs.mkdirSync(path.join(dataDir, 'logs'), { recursive: true });
   const webDir = process.env.FL_WEB_DIR ? path.resolve(process.env.FL_WEB_DIR) : path.join(path.dirname(process.argv[1] ?? '.'), '..', 'web');
 
