@@ -5,6 +5,7 @@ import { api, download, errMsg } from '../lib/api.ts';
 import { dt } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { Alert, Button, Card, PageHeader } from '../components/ui.tsx';
+import { UpdateButton, type UpdateCheck } from '../components/UpdateButton.tsx';
 import { t } from '../lib/i18n.ts';
 import { LegalSummary } from '../components/Terms.tsx';
 
@@ -12,7 +13,7 @@ export default function About() {
   const can = useApp((s) => s.can);
   const server = useApp((s) => s.mode) === 'server';
   const info = useQuery({ queryKey: ['system-info'], queryFn: () => api.get<any>('/system/info') });
-  const upd = useQuery({ queryKey: ['update-check'], queryFn: () => api.get<any>('/system/update-check') });
+  const upd = useQuery({ queryKey: ['update-check'], queryFn: () => api.get<UpdateCheck>('/system/update-check') });
   const i = info.data;
   const integrity = i?.integrity ? JSON.parse(i.integrity) : null;
   return (
@@ -60,10 +61,11 @@ export default function About() {
           <div className="mt-3">
             {upd.data.newer ? (
               <Alert kind="info">
-                {t('Có bản mới {version}.', { version: upd.data.latest })}{' '}
+                {t('Có bản mới {version}.', { version: upd.data.latest ?? '' })}{' '}
                 <a className="font-semibold underline" href={upd.data.url} target="_blank" rel="noreferrer">
                   {t('Tải về')}
                 </a>
+                <UpdateButton info={upd.data} />
               </Alert>
             ) : upd.data.error ? (
               <div className="text-xs text-slate-500">{upd.data.error}</div>

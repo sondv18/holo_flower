@@ -11,6 +11,8 @@ HOLO Flower - HƯỚNG DẪN NHANH
    - Lần đầu: nhập tên cửa hàng, tạo tài khoản chủ cửa hàng (mật khẩu + mã PIN).
    - Quên mật khẩu chủ/quản trị: chuột phải biểu tượng khay > Đặt lại mật khẩu.
      Dữ liệu giữ nguyên, không cần cài lại.
+   - Có bản mới: phần mềm hiện thông báo, chủ bấm Cập nhật ngay. Phần mềm tự tải,
+     sao lưu rồi mở bộ cài. Dữ liệu giữ nguyên. Cần có mạng.
 
 2. BÁN HÀNG
    - Mở ca: nhập tiền mặt đầu ca (bắt buộc trước khi bán).

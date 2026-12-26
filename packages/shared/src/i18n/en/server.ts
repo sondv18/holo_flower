@@ -73,6 +73,12 @@ const en: Record<string, string> = {
   'Không tìm thấy file sao lưu': 'Backup file not found',
   'File sao lưu của cửa hàng khác ("{store}").': 'The backup file belongs to another store ("{store}").',
   'File sao lưu từ phiên bản cũ hơn, sẽ được nâng cấp sau khi khôi phục.': 'The backup file is from an older version and will be upgraded after restoring.',
+  'Bản đang chạy không tự cập nhật được. Hãy tải bộ cài từ trang phát hành.': 'This copy cannot update itself. Please download the installer from the release page.',
+  'Không lấy được thông tin bản mới. Hãy kiểm tra kết nối mạng rồi thử lại.': 'Could not get information about the new version. Check your network connection and try again.',
+  'Chưa có bộ cài mới để cập nhật.': 'There is no new installer to update to yet.',
+  'Bản mới chưa tải xong.': 'The new version has not finished downloading.',
+  'File tải về không đúng với bản phát hành nên đã bị xóa. Hãy thử lại.': 'The downloaded file did not match the release, so it was deleted. Please try again.',
+  'Không tải được bản mới. Hãy kiểm tra kết nối mạng và dung lượng ổ đĩa rồi thử lại.': 'Could not download the new version. Check your network connection and disk space, then try again.',
   'Không kiểm tra được bản mới ({error})': 'Could not check for a new version ({error})',
 
   // ---- Danh mục hàng hóa

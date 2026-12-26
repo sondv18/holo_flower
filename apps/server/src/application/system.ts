@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { AppContext } from '../core/context.ts';
 import { isSetupDone } from './auth.ts';
 import { backupStatus } from './backup.ts';
+import { pickSetup } from './selfUpdate.ts';
 
 /** Repo GitHub để kiểm tra bản mới, dạng "owner/repo". Trống = tắt kiểm tra. */
 export const UPDATE_REPO = process.env.FL_UPDATE_REPO ?? 'sondv18/holo_flower';
@@ -21,7 +22,7 @@ export function writeLauncherConfig(ctx: AppContext): void {
 
 let updateCache: { at: number; data: unknown } | null = null;
 
-export async function checkForUpdate(ctx: AppContext): Promise<{ enabled: boolean; current: string; latest?: string; url?: string; notes?: string; newer?: boolean; error?: string }> {
+export async function checkForUpdate(ctx: AppContext): Promise<{ enabled: boolean; current: string; latest?: string; url?: string; notes?: string; newer?: boolean; canInstall?: boolean; error?: string }> {
   const current = ctx.opts.version;
   if (!UPDATE_REPO || !ctx.getSetting<boolean>('updateCheckEnabled', true)) return { enabled: false, current };
   if (updateCache && Date.now() - updateCache.at < 6 * 3600_000) return updateCache.data as any;
@@ -31,9 +32,9 @@ export async function checkForUpdate(ctx: AppContext): Promise<{ enabled: boolea
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const j = (await res.json()) as { tag_name: string; html_url: string; body?: string };
+    const j = (await res.json()) as { tag_name: string; html_url: string; body?: string; assets?: unknown };
     const latest = j.tag_name.replace(/^v/, '');
-    const data = { enabled: true, current, latest, url: j.html_url, notes: (j.body ?? '').slice(0, 2000), newer: compareVersions(latest, current) > 0 };
+    const data = { enabled: true, current, latest, url: j.html_url, notes: (j.body ?? '').slice(0, 2000), newer: compareVersions(latest, current) > 0, canInstall: !!ctx.opts.selfUpdate && !!pickSetup(j) };
     updateCache = { at: Date.now(), data };
     return data;
   } catch (e) {
