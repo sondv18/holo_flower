@@ -18,8 +18,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("HOLO Flower")]
 [assembly: AssemblyDescription("Phan mem quan ly tiem hoa (don dat, giao theo gio, hao hut) - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Flower contributors - GPL-3.0-or-later")]
-[assembly: AssemblyVersion("0.1.4.0")]
-[assembly: AssemblyFileVersion("0.1.4.0")]
+[assembly: AssemblyVersion("0.1.5.0")]
+[assembly: AssemblyFileVersion("0.1.5.0")]
 
 namespace FlowerHoloAI
 {

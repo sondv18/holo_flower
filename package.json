@@ -1,6 +1,6 @@
 {
   "name": "flower-holoai",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "description": "HOLO Flower - phần mềm quản lý tiệm hoa (đơn đặt mẫu, giao theo giờ, hao hụt hoa tươi): chạy trên 1 máy Windows hoặc trên máy chủ (VPS)",
